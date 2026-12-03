@@ -1,7 +1,30 @@
-// File: Expense.java
-// Team: Oluwatosin Adeola, Tristian Felan-Lindsey, Tyree Littles, William Bennett
-// Purpose: Superclass for all income and expense records
+
 package budget;
 
-public class Expense {
+import java.time.LocalDate;
+
+public class Expense extends Transaction {
+
+    public Expense(double amount, String description,
+                   String category, LocalDate date) {
+        super(amount, description, category, date);
+    }
+
+    @Override
+    public double getSignedAmount() {
+        return -getAmount();
+    }
+
+    @Override
+    public String getType() {
+        return "Expense";
+    }
+
+    @Override
+    public String toString() {
+        return "Expense: " + getDescription() +
+                " | $" + getAmount() +
+                " | " + getCategory() +
+                " | " + getDate();
+    }
 }
