@@ -1,4 +1,6 @@
-
+// File: Income.java
+// Team: Oluwatosin Adeola, Tristian Felan-Lindsey, Tyree Littles, William Bennett
+// Purpose: A transaction that adds money to the balance
 package budget;
 
 import java.time.LocalDate;

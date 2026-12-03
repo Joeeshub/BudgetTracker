@@ -1,6 +1,6 @@
 // File: InvalidAmountException.java
 // Team: Oluwatosin Adeola, Tristian Felan-Lindsey, Tyree Littles, William Bennett
-// Purpose: Superclass for all income and expense records
+// Purpose: Custom error used when the user types a bad amount
 package budget;
 
 public class InvalidAmountException extends Exception {
