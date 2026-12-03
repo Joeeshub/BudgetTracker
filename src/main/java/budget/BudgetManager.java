@@ -1,4 +1,6 @@
-
+// File: BudgetManager.java
+// Team: Oluwatosin Adeola, Tristian Felan-Lindsey, Tyree Littles, William Bennett
+// Purpose: Holds the list of transactions and calculates totals, filters and sorts
 package budget;
 
 import java.util.ArrayList;

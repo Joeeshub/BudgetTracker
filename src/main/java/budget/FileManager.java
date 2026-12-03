@@ -1,4 +1,6 @@
-
+// File: FileManager.java
+// Team: Oluwatosin Adeola, Tristian Felan-Lindsey, Tyree Littles, William Bennett
+// Purpose: Saves transactions to a file and loads them back
 package budget;
 
 import java.io.BufferedReader;
