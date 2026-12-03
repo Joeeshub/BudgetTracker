@@ -3,5 +3,8 @@
 // Purpose: Superclass for all income and expense records
 package budget;
 
-public class InvalidAmountException {
+public class InvalidAmountException extends Exception {
+    public InvalidAmountException(String message) {
+        super(message);
+    }
 }
