@@ -54,6 +54,7 @@ import java.util.Optional;
  * BudgetApp extends Application, which makes it a JavaFX program.
  * JavaFX calls start(Stage) for us when the program launches.
  */
+
 public class BudgetApp extends Application {
 
     // ----------------------------------------------------------------------
@@ -63,11 +64,11 @@ public class BudgetApp extends Application {
 
     /** Category choices change depending on whether Income or Expense is picked. */
     private static final String[] INCOME_CATEGORIES = {
-        "Paycheck", "Financial Aid", "Scholarship", "Family Support", "Gift", "Other"
+            "Paycheck", "Financial Aid", "Scholarship", "Family Support", "Gift", "Other"
     };
     private static final String[] EXPENSE_CATEGORIES = {
-        "Food", "Rent", "Tuition & Books", "Transportation", "Utilities",
-        "Phone & Internet", "Entertainment", "Health", "Other"
+            "Food", "Rent", "Tuition & Books", "Transportation", "Utilities",
+            "Phone & Internet", "Entertainment", "Health", "Other"
     };
 
     /** Formats numbers as US money, e.g. 1234.5 becomes "$1,234.50". */
@@ -409,52 +410,71 @@ public class BudgetApp extends Application {
     // Event handlers (what happens when the user clicks something)
     // ======================================================================
 
-    /** Add button: validate the form, build an Income or Expense, give it to BudgetManager. */
+    /** Add button: check every field, list ALL problems at once, then build an Income or Expense. */
     private void handleAdd() {
-        // Check the two fields InputValidator does not cover first.
-        if (categoryBox.getValue() == null) {
-            showError("Missing category", "Please choose a category from the list.");
-            categoryBox.requestFocus();
-            return;
-        }
-        if (datePicker.getValue() == null) {
-            showError("Missing date", "Please pick a date.");
-            datePicker.requestFocus();
-            return;
-        }
+        // Collect every problem instead of stopping at the first one,
+        // so the user sees exactly what to fix in a single pop-up.
+        ArrayList<String> problems = new ArrayList<>();
+        javafx.scene.Node firstBadField = null;   // we move the cursor here afterwards
 
+        double amount = 0;
         try {
-            double amount = InputValidator.parseAmount(amountField.getText());
-            String description = InputValidator.requireText(descriptionField.getText(), "Description");
-            String category = categoryBox.getValue();
-            LocalDate date = datePicker.getValue();
-
-            // Declared as the superclass type, Transaction, but holds an Income or an Expense.
-            Transaction transaction;
-            if (incomeRadio.isSelected()) {
-                transaction = new Income(amount, description, category, date);
-            } else {
-                transaction = new Expense(amount, description, category, date);
-            }
-
-            manager.add(transaction);
-            markChanged();
-            refreshView();
-            historyTable.getSelectionModel().select(transaction);
-            historyTable.scrollTo(transaction);
-            setStatus("Added " + transaction.getType().toLowerCase() + ": "
-                    + description + " (" + MONEY.format(amount) + ").");
-            clearForm();
+            amount = InputValidator.parseAmount(amountField.getText());
         } catch (InvalidAmountException ex) {
-            showError("Check the amount", messageOr(ex, "Please enter a valid amount, like 12.50."));
-            amountField.requestFocus();
-            amountField.selectAll();
-        } catch (Exception ex) {
-            // Any other problem (for example a blank description) shows a pop-up
-            // instead of crashing the program.
-            showError("Check your input", messageOr(ex, "Something in the form is not valid."));
-            descriptionField.requestFocus();
+            problems.add(messageOr(ex, "Please enter a valid amount, like 12.50."));
+            firstBadField = amountField;
         }
+
+        String description = "";
+        try {
+            description = InputValidator.requireText(descriptionField.getText(), "description");
+        } catch (IllegalArgumentException ex) {
+            problems.add(messageOr(ex, "Please enter a description."));
+            if (firstBadField == null) firstBadField = descriptionField;
+        }
+
+        if (categoryBox.getValue() == null) {
+            problems.add("Please choose a category from the list.");
+            if (firstBadField == null) firstBadField = categoryBox;
+        }
+
+        if (datePicker.getValue() == null) {
+            problems.add("Please pick a date.");
+            if (firstBadField == null) firstBadField = datePicker;
+        }
+
+        // Anything wrong? Show one friendly pop-up listing all of it, and stop.
+        if (!problems.isEmpty()) {
+            String header = problems.size() == 1
+                    ? "Please fix this"
+                    : "Please fix these " + problems.size() + " things";
+            showError(header, "• " + String.join("\n• ", problems));
+            firstBadField.requestFocus();
+            if (firstBadField == amountField) {
+                amountField.selectAll();
+            }
+            return;
+        }
+
+        String category = categoryBox.getValue();
+        LocalDate date = datePicker.getValue();
+
+        // Declared as the superclass type, Transaction, but holds an Income or an Expense.
+        Transaction transaction;
+        if (incomeRadio.isSelected()) {
+            transaction = new Income(amount, description, category, date);
+        } else {
+            transaction = new Expense(amount, description, category, date);
+        }
+
+        manager.add(transaction);
+        markChanged();
+        refreshView();
+        historyTable.getSelectionModel().select(transaction);
+        historyTable.scrollTo(transaction);
+        setStatus("Added " + transaction.getType().toLowerCase() + ": "
+                + description + " (" + MONEY.format(amount) + ").");
+        clearForm();
     }
 
     /** Delete button: remove the selected row after the user confirms. */
@@ -467,7 +487,7 @@ public class BudgetApp extends Application {
 
         boolean sure = confirm("Delete transaction?",
                 "Delete \"" + selected.getDescription() + "\" ("
-                + formatSigned(selected.getSignedAmount()) + ")?");
+                        + formatSigned(selected.getSignedAmount()) + ")?");
         if (sure) {
             manager.remove(selected);
             markChanged();
@@ -524,7 +544,7 @@ public class BudgetApp extends Application {
         } catch (Exception ex) {
             showError("Could not load saved data",
                     messageOr(ex, "The save file could not be read.")
-                    + "\n\nThe app will start with an empty list.");
+                            + "\n\nThe app will start with an empty list.");
             setStatus("Started with an empty list.");
         }
     }
